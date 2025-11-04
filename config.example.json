@@ -1,0 +1,73 @@
+{
+  "$schema": "./schema/config.schema.json",
+  "version": "1.0",
+  "tenant": {
+    "tenantId": "00000000-0000-0000-0000-000000000000",
+    "auth": {
+      "method": "device_code",
+      "clientId": "11111111-1111-1111-1111-111111111111",
+      "clientSecretRef": null,
+      "scopes": [
+        "https://graph.microsoft.com/.default",
+        "offline_access"
+      ],
+      "authorityHost": "https://login.microsoftonline.com"
+    }
+  },
+  "discovery": {
+    "includeSitePatterns": ["*"],
+    "excludeSitePatterns": [],
+    "includeLibraryPatterns": ["*"],
+    "excludeLibraryPatterns": ["Style Library", "Form Templates"],
+    "maxConcurrency": 4,
+    "pageSize": 200
+  },
+  "mapping": {
+    "targetRoot": "/volume1/sharepoint",
+    "nameTemplate": "{siteName}__{libraryName}",
+    "pathSanitization": {
+      "replaceChars": { "\\"": "”", "/": "-", "\\": "-", ":": "-", "*": "-", "?": "", "<": "(", ">": ")", "|": "-" },
+      "maxLength": 180,
+      "normalizeUnicode": true
+    },
+    "collisionPolicy": "suffix-counter"
+  },
+  "synology": {
+    "method": "ssh",
+    "host": "syno.local",
+    "port": 22,
+    "username": "admin",
+    "auth": { "type": "key", "privateKeyPath": "/var/osps/id_ed25519" },
+    "sharedFolderPerms": {
+      "owner": "admin",
+      "group": "users",
+      "mode": "0775"
+    },
+    "dsmApi": {
+      "enabled": false,
+      "baseUrl": "https://syno.local:5001",
+      "apiUser": "admin",
+      "apiPasswordSecretRef": null,
+      "verifyTls": true
+    }
+  },
+  "sync": {
+    "tool": "rclone",
+    "rcloneRemoteName": "sharepoint",
+    "direction": "cloud_to_local",
+    "deleteBehavior": "no_delete",
+    "schedule": { "enabled": false, "cron": "*/30 * * * *" },
+    "filters": {
+      "include": [],
+      "exclude": ["~$*", "*.tmp", "*.lock"]
+    },
+    "throttle": { "bandwidthKbps": 0, "maxParallelTransfers": 4 },
+    "dryRun": true
+  },
+  "telemetry": {
+    "logLevel": "info",
+    "logFile": "./logs/osps.log",
+    "structuredJson": true,
+    "metrics": { "enabled": true, "port": 9093 }
+  }
+}

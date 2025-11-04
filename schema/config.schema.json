@@ -1,0 +1,149 @@
+{
+  "$id": "https://example.com/osps/config.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenSharePointSync Config",
+  "type": "object",
+  "required": ["version", "tenant", "discovery", "mapping", "synology", "sync", "telemetry"],
+  "properties": {
+    "version": { "type": "string" },
+    "tenant": {
+      "type": "object",
+      "required": ["tenantId", "auth"],
+      "properties": {
+        "tenantId": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+        "auth": {
+          "type": "object",
+          "required": ["method", "clientId", "scopes", "authorityHost"],
+          "properties": {
+            "method": { "enum": ["device_code", "client_credentials"] },
+            "clientId": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+            "clientSecretRef": { "type": ["string", "null"] },
+            "scopes": { "type": "array", "items": { "type": "string" } },
+            "authorityHost": { "type": "string" }
+          }
+        }
+      }
+    },
+    "discovery": {
+      "type": "object",
+      "required": ["includeSitePatterns", "includeLibraryPatterns", "maxConcurrency", "pageSize"],
+      "properties": {
+        "includeSitePatterns": { "type": "array", "items": { "type": "string" } },
+        "excludeSitePatterns": { "type": "array", "items": { "type": "string" } },
+        "includeLibraryPatterns": { "type": "array", "items": { "type": "string" } },
+        "excludeLibraryPatterns": { "type": "array", "items": { "type": "string" } },
+        "maxConcurrency": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "pageSize": { "type": "integer", "minimum": 50, "maximum": 999 }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["targetRoot", "nameTemplate", "pathSanitization", "collisionPolicy"],
+      "properties": {
+        "targetRoot": { "type": "string" },
+        "nameTemplate": { "type": "string" },
+        "pathSanitization": {
+          "type": "object",
+          "required": ["replaceChars", "maxLength", "normalizeUnicode"],
+          "properties": {
+            "replaceChars": { "type": "object", "additionalProperties": { "type": "string" } },
+            "maxLength": { "type": "integer", "minimum": 32, "maximum": 240 },
+            "normalizeUnicode": { "type": "boolean" }
+          }
+        },
+        "collisionPolicy": { "enum": ["suffix-counter", "fail"] }
+      }
+    },
+    "synology": {
+      "type": "object",
+      "required": ["method", "host", "port", "username", "auth", "sharedFolderPerms", "dsmApi"],
+      "properties": {
+        "method": { "enum": ["ssh", "api"] },
+        "host": { "type": "string" },
+        "port": { "type": "integer" },
+        "username": { "type": "string" },
+        "auth": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["key", "password"] },
+            "privateKeyPath": { "type": ["string", "null"] },
+            "passwordSecretRef": { "type": ["string", "null"] }
+          }
+        },
+        "sharedFolderPerms": {
+          "type": "object",
+          "required": ["owner", "group", "mode"],
+          "properties": {
+            "owner": { "type": "string" },
+            "group": { "type": "string" },
+            "mode": { "type": "string", "pattern": "^[0-7]{4}$" }
+          }
+        },
+        "dsmApi": {
+          "type": "object",
+          "required": ["enabled", "baseUrl", "apiUser", "verifyTls"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "baseUrl": { "type": "string" },
+            "apiUser": { "type": "string" },
+            "apiPasswordSecretRef": { "type": ["string", "null"] },
+            "verifyTls": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "required": ["tool", "rcloneRemoteName", "direction", "deleteBehavior", "schedule", "filters", "throttle", "dryRun"],
+      "properties": {
+        "tool": { "enum": ["rclone", "native"] },
+        "rcloneRemoteName": { "type": "string" },
+        "direction": { "enum": ["cloud_to_local"] },
+        "deleteBehavior": { "enum": ["no_delete", "trash_only", "mirror"] },
+        "schedule": {
+          "type": "object",
+          "required": ["enabled", "cron"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "cron": { "type": "string" }
+          }
+        },
+        "filters": {
+          "type": "object",
+          "required": ["include", "exclude"],
+          "properties": {
+            "include": { "type": "array", "items": { "type": "string" } },
+            "exclude": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "throttle": {
+          "type": "object",
+          "required": ["bandwidthKbps", "maxParallelTransfers"],
+          "properties": {
+            "bandwidthKbps": { "type": "integer", "minimum": 0 },
+            "maxParallelTransfers": { "type": "integer", "minimum": 1, "maximum": 32 }
+          }
+        },
+        "dryRun": { "type": "boolean" }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "required": ["logLevel", "logFile", "structuredJson", "metrics"],
+      "properties": {
+        "logLevel": { "enum": ["debug", "info", "warn", "error"] },
+        "logFile": { "type": "string" },
+        "structuredJson": { "type": "boolean" },
+        "metrics": {
+          "type": "object",
+          "required": ["enabled", "port"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+          }
+        }
+      }
+    }
+  }
+}
