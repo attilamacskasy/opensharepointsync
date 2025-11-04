@@ -11,6 +11,38 @@ This repository currently contains a **spec-first baseline** (skeleton + config 
 - One-way sync **cloud → local** using `rclone` (default).
 - All parameters in `config.json`. Interactive CLI to manage flows.
 
+## Interactive CLI (TUI) — flows & commands
+
+**Entry:** `osps` (OpenSharePointSync)
+
+### Top-level menu:
+
+1. Authenticate to Microsoft Graph
+2. Discover Sites & Libraries (with include/exclude)
+3. Preview Mappings (render target folder names, collisions, length checks)
+4. Create Synology Shared Folders (idempotent)
+5. Configure Sync Tool (rclone remote setup wizard)
+6. Run Sync Now (choose: all / selection; dry-run toggle)
+7. Schedule Sync on Synology (create DSM task/cron)
+8. Settings (edit/save config)
+9. Diagnostics (health checks, permissions, API rate)
+10. Exit
+
+### CLI commands (non-interactive):
+
+- `osps auth device-code`
+- `osps discover --include "*Finance*" --exclude "Style Library"`
+- `osps map preview --output table|json`
+- `osps synology folders create --apply`
+- `osps sync run --all --dry-run`
+- `osps schedule install --cron "*/30 * * * *"`
+
+### UX/Validation
+
+- Always show a “Plan” before destructive/sync actions.
+- Collisions & path truncations highlighted for user approval.
+- Rate-limit + retry hints if Graph throttles.
+
 ## Quick start
 ```bash
 python -m venv .venv && source .venv/bin/activate
