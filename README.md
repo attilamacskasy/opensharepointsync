@@ -5,6 +5,9 @@
 ## Status
 This repository currently contains a **spec-first baseline** (skeleton + config schema + CLI stubs). Implementation comes after spec review.
 
+## Vibe-coded MVP and spec-driven implementation of final product
+Refer to `vibe-coding-mvp/README.md` for the exploratory plan: first vibe-code an MVP in the lab to probe what’s possible, map Graph API and embedded `rclone` limitations, and capture real-world lessons. Those findings will then inform the spec-driven implementation pass so the production code is rebuilt with sharper domain knowledge.
+
 ## Goals (MVP)
 - Discover SharePoint **sites** and **document libraries** via **Microsoft Graph**.
 - Map each library to a **Synology shared folder** (one-to-one).
